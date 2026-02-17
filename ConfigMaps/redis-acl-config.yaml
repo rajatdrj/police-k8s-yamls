@@ -1,0 +1,10 @@
+apiVersion: v1
+data:
+  redis.acl: |
+    user default on nopass ~* +@all
+    user redisuser on >Rediscctns@123# ~* +@all
+kind: ConfigMap
+metadata:
+  name: redis-acl-config
+  namespace: cctns-new
+
