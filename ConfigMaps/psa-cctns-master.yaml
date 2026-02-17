@@ -1,0 +1,8 @@
+apiVersion: v1
+data:
+  cctns-master_server_address: psa-cctns-master-svc.cctns-new.svc.cluster.local
+kind: ConfigMap
+metadata:
+  name: psa-cctns-master-cm
+  namespace: cctns-new
+
