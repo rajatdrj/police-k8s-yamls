@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: psa-config-server-app
+  namespace: cctns-new
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: psa-config-server-app
+  serviceName: psa-config-svc
+  template:
+    metadata:
+      labels:
+        app: psa-config-server-app
+    spec:
+      containers:
+      - env:
+        - name: CONFIG_SERVER_ADDRESS
+          valueFrom:
+            configMapKeyRef:
+              key: config_server_address
+              name: psa-config-cm
+        - name: APPLICATION_SERVER
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: status.podIP
+        - name: SPRING_CLOUD_CONFIG_SERVER_GIT_USERNAME
+          valueFrom:
+            secretKeyRef:
+              key: username
+              name: git-cred
+        - name: SPRING_CLOUD_CONFIG_SERVER_GIT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: password
+              name: git-cred
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.name
+        - name: TZ
+          value: Asia/Kolkata
+        image: docker-registry:5000/psa-config-server:v1-37
+        imagePullPolicy: Always
+        name: psa-config-server-app
+        ports:
+        - containerPort: 8989
+          protocol: TCP
+        resources:
+          limits:
+            cpu: 500m
+            memory: 1500Mi
+          requests:
+            cpu: 100m
+            memory: 1200Mi
+      dnsPolicy: ClusterFirst
+      nodeSelector:
+        node-group: cctns-new
+      serviceAccount: cctns
+      serviceAccountName: cctns
