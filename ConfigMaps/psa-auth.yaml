@@ -1,0 +1,7 @@
+apiVersion: v1
+data:
+  auth_server_address: psa-auth-svc.cctns-new.svc.cluster.local
+kind: ConfigMap
+metadata:
+  name: psa-auth-cm
+  namespace: cctns-new
