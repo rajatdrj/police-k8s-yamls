@@ -1,0 +1,7 @@
+apiVersion: v1
+data:
+  identity-data_server_address: psa-identity-data-svc.cctns-new.svc.cluster.local
+kind: ConfigMap
+metadata:
+  name: psa-identity-data-cm
+  namespace: cctns-new
