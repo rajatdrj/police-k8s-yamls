@@ -7,7 +7,7 @@ metadata:
   namespace: cctns-new
 spec:
   progressDeadlineSeconds: 600
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       app: cctns-master-app
@@ -47,6 +47,11 @@ spec:
             configMapKeyRef:
               key: eureka_server_address
               name: psa-eureka-cm
+        - name: DATABASE_IP
+          valueFrom:
+            secretKeyRef:
+              name: database-secret
+              key: databaseIP
         - name: APPLICATION_SERVER
           valueFrom:
             fieldRef:
@@ -109,7 +114,7 @@ spec:
             secretKeyRef:
               key: encrypted_aesgcm_key
               name: cctns-master-secret-key
-        image: docker-registry:5000/psa-cctns-master-server:62f3e57-154
+        image: docker-registry:5000/psa-cctns-master-server:62f3e57-1
         imagePullPolicy: Always
         livenessProbe:
           failureThreshold: 3
