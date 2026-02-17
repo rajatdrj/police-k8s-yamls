@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: skooner
+  namespace: cctns-new
+spec:
+  ports:
+  - nodePort: 30779
+    port: 80
+    protocol: TCP
+    targetPort: 4654
+  selector:
+    k8s-app: skooner
+  type: NodePort
