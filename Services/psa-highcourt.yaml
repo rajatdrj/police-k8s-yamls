@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: psa-highcourt-svc
+  namespace: cctns-new
+spec:
+  ports:
+  - port: 8887
+    protocol: TCP
+    targetPort: 8887
+  selector:
+    app: highcourt-app
+  type: ClusterIP
