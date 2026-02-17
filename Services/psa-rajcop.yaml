@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: psa-rajcop-svc
+  namespace: cctns-new
+spec:
+  ports:
+  - port: 8078
+    protocol: TCP
+    targetPort: 8078
+  selector:
+    app: rajcop-app
+  type: ClusterIP
