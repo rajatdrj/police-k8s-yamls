@@ -1,0 +1,8 @@
+apiVersion: v1
+data:
+  beat_server_address: psa-beat-svc.cctns-new.svc.cluster.local
+kind: ConfigMap
+metadata:
+  name: psa-beat-cm
+  namespace: cctns-new
+
