@@ -1,0 +1,183 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: redis-app
+  name: psa-redis-server-app
+  namespace: cctns-new
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 0
+  selector:
+    matchLabels:
+      app: redis-app
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: redis-app
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: node-group
+                operator: In
+                values:
+                - cctns-new
+      containers:
+      - env:
+        - name: CONFIG_SERVER_ADDRESS
+          valueFrom:
+            configMapKeyRef:
+              key: config_server_address
+              name: psa-config-cm
+        - name: redis_SERVER_ADDRESS
+          valueFrom:
+            configMapKeyRef:
+              key: redis_server_address
+              name: psa-redis-cm
+        - name: EUREKA_SERVER_ADDRESS
+          valueFrom:
+            configMapKeyRef:
+              key: eureka_server_address
+              name: psa-eureka-cm
+        - name: APPLICATION_SERVER
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: status.podIP
+        - name: ACTIVE_PROFILE
+          valueFrom:
+            configMapKeyRef:
+              key: ACTIVE_PROFILE
+              name: active-profile
+        - name: TZ
+          value: Asia/Kolkata
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.name
+        - name: REDIS_HOST
+          valueFrom:
+            configMapKeyRef:
+              key: redis_host
+              name: redis-config
+        - name: REDIS_PORT
+          valueFrom:
+            configMapKeyRef:
+              key: redis_port
+              name: redis-config
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: redis-password
+              name: redis-secret
+        image: docker-registry:5000/psa-redis-server:de7c93b-12
+        imagePullPolicy: Always
+        name: redis-app
+        ports:
+        - containerPort: 8085
+          protocol: TCP
+        resources:
+          limits:
+            cpu: 800m
+            memory: 1200Mi
+          requests:
+            cpu: 500m
+            memory: 500Mi
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /DATA_APP_C_DIARY
+          name: data-app-c-diary
+        - mountPath: /DATA2
+          name: data2
+        - mountPath: /DATA
+          name: data
+        - mountPath: /app/logs
+          name: logs-volume
+        - mountPath: /DATA3
+          name: data3
+        - mountPath: /DATA4
+          name: data4
+        - mountPath: /REPORTS_NAS
+          name: reports-nas
+        - mountPath: /DATA5
+          name: data5
+      dnsPolicy: ClusterFirst
+      initContainers:
+      - command:
+        - sh
+        - -c
+        - |
+          chown -R 780:781  /app/logs
+        image: docker-registry:5000/busybox:latest
+        imagePullPolicy: Always
+        name: fix-permissions
+        resources: {}
+        securityContext:
+          runAsGroup: 0
+          runAsUser: 0
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /DATA_APP_C_DIARY
+          name: data-app-c-diary
+        - mountPath: /DATA2
+          name: data2
+        - mountPath: /DATA
+          name: data
+        - mountPath: /DATA3
+          name: data3
+        - mountPath: /DATA4
+          name: data4
+        - mountPath: /app/logs
+          name: logs-volume
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        runAsGroup: 781
+        runAsUser: 780
+      serviceAccount: cctns
+      serviceAccountName: cctns
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - hostPath:
+          path: /DATA_APP_C_DIARY
+          type: ""
+        name: data-app-c-diary
+      - hostPath:
+          path: /DATA2
+          type: ""
+        name: data2
+      - hostPath:
+          path: /DATA
+          type: ""
+        name: data
+      - hostPath:
+          path: /Data_NAS_NEW/microservice-log/redis
+          type: ""
+        name: logs-volume
+      - hostPath:
+          path: /DATA3
+          type: ""
+        name: data3
+      - hostPath:
+          path: /DATA4
+          type: ""
+        name: data4
+      - hostPath:
+          path: /REPORTS_NAS
+          type: ""
+        name: reports-nas
+      - hostPath:
+          path: /DATA5
+          type: ""
+        name: data5
