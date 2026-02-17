@@ -47,6 +47,12 @@ spec:
             configMapKeyRef:
               key: eureka_server_address
               name: psa-eureka-cm
+        - name: DATABASE_IP
+          valueFrom:
+            secretKeyRef:
+              key: databaseIP
+              name: database-secret
+
         - name: APPLICATION_SERVER
           valueFrom:
             fieldRef:
