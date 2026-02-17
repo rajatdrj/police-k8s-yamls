@@ -1,0 +1,7 @@
+apiVersion: v1
+data:
+  communication_server_address: psa-communication-svc.cctns-new.svc.cluster.local
+kind: ConfigMap
+metadata:
+  name: psa-communication-cm
+  namespace: cctns-new
