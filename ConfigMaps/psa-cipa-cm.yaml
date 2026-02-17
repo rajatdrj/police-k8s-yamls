@@ -1,0 +1,8 @@
+apiVersion: v1
+data:
+  cipa_server_address: psa-cipa-svc.cctns-new.svc.cluster.local
+kind: ConfigMap
+metadata:
+  name: psa-cipa-cm
+  namespace: cctns-new
+
